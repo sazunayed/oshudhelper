@@ -10,7 +10,6 @@ export default function PharmacyFinder({ medicines }) {
   const [status, setStatus] = useState("locating"); // locating | ready | denied | error | unsupported
   const [pos, setPos] = useState(null); // { lat, lng }
   const [pharmacies, setPharmacies] = useState([]);
-  const [radiusM, setRadiusM] = useState(2000);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
@@ -80,7 +79,6 @@ export default function PharmacyFinder({ medicines }) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Could not load pharmacies.");
       setPharmacies(data.pharmacies || []);
-      setRadiusM(data.radius_m || 2000);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -97,7 +95,6 @@ export default function PharmacyFinder({ medicines }) {
   }
 
   const googleAreaUrl = pos ? `https://www.google.com/maps/search/pharmacy/@${pos.lat},${pos.lng},15z` : null;
-  const radiusText = radiusM >= 1000 ? `${radiusM / 1000} km` : `${radiusM} m`;
 
   return (
     <section className="pf">
@@ -117,12 +114,6 @@ export default function PharmacyFinder({ medicines }) {
       {loading && <p className="am-note">Searching nearby…</p>}
 
       {pharmacies.length > 0 && <PharmacyList pharmacies={pharmacies} />}
-
-      {status === "ready" && !loading && !error && pharmacies.length === 0 && (
-        <p className="am-note">
-          No pharmacy found within {radiusText}. Open Google Maps below to look around.
-        </p>
-      )}
 
       {googleAreaUrl && (
         <a className="btn ghost pf-open-map" href={googleAreaUrl} target="_blank" rel="noopener noreferrer">
