@@ -1,12 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import "leaflet/dist/leaflet.css";
 import { AREAS, distanceM } from "@/lib/pharmacy";
-import MapModal from "@/components/pharmacy/MapModal";
 import PharmacyList from "@/components/pharmacy/PharmacyList";
 
-// Live location + nearby pharmacies on an OpenStreetMap map.
+// Live location + nearby pharmacies (OpenStreetMap data). The map opens in Google Maps.
 // The app does NOT check stock. The user calls the pharmacy to confirm.
 export default function PharmacyFinder({ medicines, autoStart }) {
   const [status, setStatus] = useState("idle"); // idle | locating | ready | denied | error | unsupported
@@ -17,10 +15,6 @@ export default function PharmacyFinder({ medicines, autoStart }) {
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
   const [areaName, setAreaName] = useState(""); // set when a Dhaka area is used instead of live location
-  const [mapReady, setMapReady] = useState(false);
-  const [big, setBig] = useState(false); // full-screen map open
-  const mapEl = useRef(null);
-  const leaf = useRef({ map: null, L: null, me: null, markers: [] });
   const watchId = useRef(null);
   const lastSearch = useRef(null);
 
@@ -31,7 +25,7 @@ export default function PharmacyFinder({ medicines, autoStart }) {
     watchId.current = null;
   }
 
-  // Use a chosen Dhaka area when live location is blocked.
+  // Use a chosen Dhaka area when live location is blocked or wrong.
   function pickArea(name) {
     const a = AREAS.find((x) => x.name === name);
     if (!a) return;
@@ -66,9 +60,7 @@ export default function PharmacyFinder({ medicines, autoStart }) {
           );
         } else if (e.code === 2) {
           setStatus("error");
-          setError(
-            "Your browser could not find your position. In Brave, allow location for this site and make sure location services are on, then try again."
-          );
+          setError("Your browser could not find your position. Make sure location services are on, then try again.");
         } else {
           setStatus("error");
           setError("Finding your location took too long. Move closer to a window or check your connection, then try again.");
@@ -92,15 +84,8 @@ export default function PharmacyFinder({ medicines, autoStart }) {
     if (autoStart && watchId.current === null) start();
   }, [autoStart]);
 
-  // Clean up the watch and the map when this panel unmounts.
-  useEffect(() => {
-    const state = leaf.current;
-    return () => {
-      stopWatch();
-      if (state.map) state.map.remove();
-      state.map = null;
-    };
-  }, []);
+  // Clean up the watch when this panel unmounts.
+  useEffect(() => stopWatch, []);
 
   // Search on the first fix, then again after moving more than 400 m.
   useEffect(() => {
@@ -131,63 +116,6 @@ export default function PharmacyFinder({ medicines, autoStart }) {
     }
   }
 
-  // Map and live "you are here" dot.
-  useEffect(() => {
-    if (!pos || !mapEl.current) return;
-    let cancelled = false;
-    (async () => {
-      const L = (await import("leaflet")).default;
-      if (cancelled) return;
-      const s = leaf.current;
-      if (!s.map) {
-        s.L = L;
-        s.map = L.map(mapEl.current).setView([pos.lat, pos.lng], 15);
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          maxZoom: 19,
-          attribution: "&copy; OpenStreetMap contributors",
-        }).addTo(s.map);
-        s.map.invalidateSize();
-        if (typeof ResizeObserver !== "undefined") {
-          new ResizeObserver(() => s.map && s.map.invalidateSize()).observe(mapEl.current);
-        }
-        setMapReady(true);
-      }
-      if (s.me) {
-        s.me.setLatLng([pos.lat, pos.lng]);
-      } else {
-        s.me = L.circleMarker([pos.lat, pos.lng], {
-          radius: 8,
-          color: "#ffffff",
-          weight: 3,
-          fillColor: "#1e5b3f",
-          fillOpacity: 1,
-        }).addTo(s.map);
-      }
-      s.map.panTo([pos.lat, pos.lng]);
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [pos]);
-
-  // Pharmacy pins.
-  useEffect(() => {
-    const s = leaf.current;
-    if (!mapReady || !s.map || !s.L) return;
-    s.markers.forEach((m) => m.remove());
-    s.markers = pharmacies.map((ph) =>
-      s.L.circleMarker([ph.lat, ph.lon], {
-        radius: 6,
-        color: "#a8843a",
-        weight: 2,
-        fillColor: "#f5f0e2",
-        fillOpacity: 1,
-      })
-        .bindTooltip(ph.name)
-        .addTo(s.map)
-    );
-  }, [pharmacies, mapReady]);
-
   function copyMessage() {
     const text = `আপনাদের কাছে এই ওষুধগুলো আছে কি? ${names}`;
     navigator.clipboard
@@ -196,14 +124,16 @@ export default function PharmacyFinder({ medicines, autoStart }) {
       .catch(() => {});
   }
 
-  const fmt = (m) => (m < 1000 ? `${m} m` : `${(m / 1000).toFixed(1)} km`);
+  // Google Maps search for pharmacies around the current point (opens in a new tab).
+  const googleAreaUrl = pos
+    ? `https://www.google.com/maps/search/pharmacy/@${pos.lat},${pos.lng},15z`
+    : null;
 
   return (
     <section className="pf">
       <div className="pf-head">
         <p className="pf-lede">
-          Pharmacies near you, with live location. The app cannot see stock, so
-          call a pharmacy to confirm they have your medicines.
+          Pharmacies near you. The app cannot see stock, so call a pharmacy to confirm they have your medicines.
         </p>
         {status === "ready" ? (
           <button className="am-link" onClick={stop}>
@@ -217,6 +147,8 @@ export default function PharmacyFinder({ medicines, autoStart }) {
       </div>
 
       {error && <p className="am-err">{error}</p>}
+      {status === "unsupported" && <p className="am-note">This browser cannot share location.</p>}
+
       {status !== "locating" && (
         <div className="pf-area">
           <label className="am-note" htmlFor="pf-area">
@@ -235,39 +167,29 @@ export default function PharmacyFinder({ medicines, autoStart }) {
           </select>
         </div>
       )}
-      {status === "ready" && !areaName && pos && pos.acc > 300 && (
-        <p className="am-note">
-          Your location is approximate (about {Math.round(pos.acc)} m). If the pharmacies look far from you, pick your area below.
-        </p>
-      )}
+
       {areaName && status === "ready" && (
         <p className="am-note">Showing pharmacies around {areaName}, not your live location.</p>
       )}
-      {status === "unsupported" && (
-        <p className="am-note">This browser cannot share location.</p>
+      {status === "ready" && !areaName && pos && pos.acc > 300 && (
+        <p className="am-note">
+          Your location is approximate (about {Math.round(pos.acc)} m). If the pharmacies look far from you, pick your area above.
+        </p>
       )}
 
-      <div ref={mapEl} className="pm-map" hidden={status !== "ready"} />
+      {loading && <p className="am-note">Searching nearby…</p>}
 
-      {status === "ready" && pos && (
-        <button className="btn ghost pf-open-map" onClick={() => setBig(true)}>
-          Open map
-        </button>
-      )}
+      {pharmacies.length > 0 && <PharmacyList pharmacies={pharmacies} />}
 
-      {big && pos && (
-        <MapModal pins={pharmacies} center={pos} onClose={() => setBig(false)} />
-      )}
-
-      {loading && <p className="am-note">Searching within 2 km…</p>}
-
-      {pharmacies.length > 0 && (
-        <PharmacyList pharmacies={pharmacies} />
+      {googleAreaUrl && (
+        <a className="btn ghost pf-open-map" href={googleAreaUrl} target="_blank" rel="noopener noreferrer">
+          Open in Google Maps
+        </a>
       )}
 
       {status === "ready" && !loading && !error && pharmacies.length === 0 && (
         <p className="am-note">
-          No pharmacy found within {radiusM >= 1000 ? `${radiusM / 1000} km` : `${radiusM} m`}. Try Open map to look around, or pick another area.
+          No pharmacy found within {radiusM >= 1000 ? `${radiusM / 1000} km` : `${radiusM} m`}. Try Open in Google Maps to look around, or pick another area.
         </p>
       )}
 
