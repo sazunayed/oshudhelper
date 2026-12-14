@@ -14,6 +14,15 @@ export const AREAS = [
   { name: "Mirpur 10", lat: 23.8069, lng: 90.3687 },
   { name: "Uttara", lat: 23.8759, lng: 90.3795 },
   { name: "Bashundhara", lat: 23.8176, lng: 90.4269 },
+  { name: "Rampura", lat: 23.76, lng: 90.4268 },
+  { name: "Badda", lat: 23.7806, lng: 90.4259 },
+  { name: "Khilgaon", lat: 23.7465, lng: 90.4372 },
+  { name: "Tejgaon", lat: 23.7644, lng: 90.3936 },
+  { name: "Mohammadpur", lat: 23.7589, lng: 90.3587 },
+  { name: "Shyamoli", lat: 23.7753, lng: 90.3656 },
+  { name: "Kafrul", lat: 23.7889, lng: 90.3808 },
+  { name: "Pallabi", lat: 23.8288, lng: 90.3627 },
+  { name: "Jatrabari", lat: 23.71, lng: 90.4345 },
   { name: "Old Dhaka (Sadarghat)", lat: 23.7104, lng: 90.4074 },
 ];
 // Bangladesh, as south,west,north,east for Overpass.

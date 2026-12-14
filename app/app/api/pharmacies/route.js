@@ -18,7 +18,38 @@ const LIMITS = [
   { limit: 10, windowMs: 60 * 1000 },
   { limit: 60, windowMs: 60 * 60 * 1000 },
 ];
-const OVERPASS_URL = "https://overpass-api.de/api/interpreter";
+// Public Overpass servers. Tried in order if one is busy or times out.
+const OVERPASS_URLS = [
+  "https://overpass-api.de/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+];
+const FALLBACK_RADIUS_M = 5000;
+
+// Overpass can answer 200 OK with an empty result and a "remark" when a query
+// fails or times out. Treat that as an error, not as "no pharmacies".
+async function runOverpass(query) {
+  let lastErr = null;
+  for (const url of OVERPASS_URLS) {
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        signal: AbortSignal.timeout(25000),
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: "data=" + encodeURIComponent(query),
+      });
+      if (!res.ok) throw new Error(`map data service ${res.status}`);
+      const json = await res.json();
+      if (json.remark && /error|timed out|runtime/i.test(json.remark)) {
+        throw new Error(`overpass remark: ${json.remark}`);
+      }
+      return json;
+    } catch (err) {
+      lastErr = err;
+      console.error("overpass failed at", url, err && err.message);
+    }
+  }
+  throw lastErr || new Error("no map data service available");
+}
 
 function tooMany(retryAfter) {
   return NextResponse.json(
@@ -66,15 +97,17 @@ export async function POST(req) {
   if (!rl.ok) return tooMany(rl.retryAfter);
 
   try {
-    const res = await fetch(OVERPASS_URL, {
-      method: "POST",
-      signal: AbortSignal.timeout(20000),
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: "data=" + encodeURIComponent(query),
-    });
-    if (!res.ok) throw new Error(`map data service ${res.status}`);
-    const json = await res.json();
-    return NextResponse.json({ pharmacies: parseOverpass(json, from) });
+    let json = await runOverpass(query);
+    let pharmacies = parseOverpass(json, from);
+    let radius = from ? SEARCH_RADIUS_M : null;
+
+    // Nothing within 2 km: look a little wider before saying none exist.
+    if (from && pharmacies.length === 0) {
+      json = await runOverpass(buildPharmacyQuery(from.lat, from.lng, FALLBACK_RADIUS_M));
+      pharmacies = parseOverpass(json, from);
+      radius = FALLBACK_RADIUS_M;
+    }
+    return NextResponse.json({ pharmacies, radius_m: radius });
   } catch (err) {
     console.error("pharmacies failed:", err && err.message);
     return NextResponse.json(

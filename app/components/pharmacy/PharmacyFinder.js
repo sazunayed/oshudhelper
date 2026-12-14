@@ -12,6 +12,7 @@ export default function PharmacyFinder({ medicines, autoStart }) {
   const [status, setStatus] = useState("idle"); // idle | locating | ready | denied | error | unsupported
   const [pos, setPos] = useState(null); // { lat, lng, acc }
   const [pharmacies, setPharmacies] = useState([]);
+  const [radiusM, setRadiusM] = useState(2000);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
@@ -122,6 +123,7 @@ export default function PharmacyFinder({ medicines, autoStart }) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Could not load pharmacies.");
       setPharmacies(data.pharmacies || []);
+      setRadiusM(data.radius_m || 2000);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -215,9 +217,11 @@ export default function PharmacyFinder({ medicines, autoStart }) {
       </div>
 
       {error && <p className="am-err">{error}</p>}
-      {status !== "ready" && status !== "locating" && (
+      {status !== "locating" && (
         <div className="pf-area">
-          <label className="am-note" htmlFor="pf-area">Or pick an area in Dhaka</label>
+          <label className="am-note" htmlFor="pf-area">
+            {status === "ready" ? "Not your area? Pick it here" : "Or pick an area in Dhaka"}
+          </label>
           <select
             id="pf-area"
             className="pf-select"
@@ -230,6 +234,11 @@ export default function PharmacyFinder({ medicines, autoStart }) {
             ))}
           </select>
         </div>
+      )}
+      {status === "ready" && !areaName && pos && pos.acc > 300 && (
+        <p className="am-note">
+          Your location is approximate (about {Math.round(pos.acc)} m). If the pharmacies look far from you, pick your area below.
+        </p>
       )}
       {areaName && status === "ready" && (
         <p className="am-note">Showing pharmacies around {areaName}, not your live location.</p>
@@ -257,7 +266,9 @@ export default function PharmacyFinder({ medicines, autoStart }) {
       )}
 
       {status === "ready" && !loading && !error && pharmacies.length === 0 && (
-        <p className="am-note">No pharmacy found within 2 km.</p>
+        <p className="am-note">
+          No pharmacy found within {radiusM >= 1000 ? `${radiusM / 1000} km` : `${radiusM} m`}. Try Open map to look around, or pick another area.
+        </p>
       )}
 
       {names && (
