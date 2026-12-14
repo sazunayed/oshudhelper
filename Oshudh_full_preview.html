@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Oshudh full preview</title>
+<meta name="claude:search" content="A clickable mock of the Oshudh prescription app with Medicines, Check, Schedule, Alarms, Explain, Safety and Labs tabs, a search drawer, a pharmacy finder and a full-screen pharmacy map with a list panel. Sample data only, drawn with plain shapes.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff;--ink:#111;--soft:#6b6b67;--line:#e3e3df;--card:#fafaf8;--sel:#eef4ff;--map:#ece8de;--g:#1e5b3f}
+@media (prefers-color-scheme:dark){:root{--bg:#161616;--ink:#f1f1ee;--soft:#a3a39e;--line:#333;--card:#1e1e1e;--sel:#1d2a44;--map:#2a2a26;--g:#5fbf8f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,sans-serif;padding-top:env(safe-area-inset-top,0px)}
+button{font:inherit;color:inherit;cursor:pointer}
+header{display:flex;align-items:center;gap:16px;padding:12px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:10}
+.logo{font-size:20px;font-weight:600;display:flex;align-items:center;gap:8px}
+.logo i{width:26px;height:26px;border-radius:7px;background:var(--g);color:#fff;display:grid;place-items:center;font-style:normal}
+nav{display:flex;gap:2px;margin:0 auto;overflow-x:auto;border:1px solid var(--line);border-radius:999px;padding:3px}
+nav button{border:0;background:none;padding:6px 12px;border-radius:999px;color:var(--soft);white-space:nowrap}
+nav button.on{background:var(--card);color:var(--g);font-weight:600}
+.ic{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--bg)}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 24px 80px;display:grid;grid-template-columns:420px 1fr;gap:32px;align-items:start}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}}
+.rx{border:1px solid var(--line);border-radius:14px;padding:14px;position:sticky;top:76px}
+.rx small{color:var(--soft)}
+.paper{margin-top:8px;background:#f4f4f6;border-radius:8px;padding:14px;color:#223;font:italic 13px Georgia,serif;line-height:1.8}
+.paper b{color:#1a2f8a;font-style:normal;font-family:system-ui}
+.sec{font:600 13px ui-monospace,monospace;display:flex;gap:12px;align-items:center;margin:0 0 12px}
+.sec:after{content:"";flex:1;height:1px;background:var(--line)}
+.demo{border:1px solid var(--line);padding:10px 14px;font:12px ui-monospace,monospace;margin-bottom:18px}
+.med,.row{border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:10px}
+.med b{font-size:18px}.med i{color:var(--soft);font-style:normal;margin-left:8px}
+.med p{margin:6px 0 0;color:var(--soft);font:12px ui-monospace,monospace}
+.tag{float:right;font:600 11px ui-monospace,monospace}
+.h{color:#111}.m{color:#8a6500}
+.warn{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:18px;position:relative}
+.warn small{letter-spacing:.1em;color:var(--soft)}
+.warn p{margin:8px 0 0;color:var(--soft)}
+.fabrow{position:sticky;bottom:24px;z-index:20;display:flex;justify-content:flex-end;margin-top:20px;pointer-events:none}.fab{pointer-events:auto;width:56px;height:56px;border-radius:50%;background:#111;color:#fff;border:0;font-size:28px;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+@media(prefers-color-scheme:dark){.fab{background:#f1f1ee;color:#111}}
+
+.slot{display:flex;gap:12px;align-items:center}
+.slot b{width:80px}
+.sw{margin-left:auto;width:42px;height:24px;border-radius:12px;background:var(--g);position:relative}
+.sw:after{content:"";position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff}
+.lab{display:flex;gap:16px;align-items:baseline}
+.lab em{font:12px ui-monospace,monospace;color:var(--soft);font-style:normal}
+.lab span{margin-left:auto;font:12px ui-monospace,monospace;color:var(--soft)}
+.lab b{font-size:17px}
+.alert{border-left:3px solid #c0392b;background:var(--card);padding:12px 14px;border-radius:8px;margin-bottom:10px}
+.ok{border-left-color:var(--g)}
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:999px}
+.btn.g{background:none;color:var(--ink)}
+.note{color:var(--soft);font-size:12px;margin:8px 0}
+/* drawer */
+.sd-b{display:none;position:fixed;inset:0;z-index:50;background:rgba(10,20,16,.35);justify-content:flex-end}
+.sd-b.show{display:flex}
+.sd{width:min(440px,100%);height:100%;overflow-y:auto;background:var(--bg);padding:20px}
+.sd h2{margin:0;font-size:20px;display:flex;justify-content:space-between}
+.blk{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.blk h3{margin:0 0 10px;font-size:14px}
+.inp{display:flex;gap:8px}.inp input{flex:1;min-width:0;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.mini{height:200px;border-radius:14px;overflow:hidden;border:1px solid var(--line);position:relative;background:var(--map);margin-top:12px}
+.mini svg{width:100%;height:100%}
+.ph{padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
+.ph div{display:flex;flex-direction:column;gap:3px}.ph span{font-size:13px;color:var(--soft)}.ph button{margin-left:auto;border:0;background:none;text-decoration:underline;white-space:nowrap}
+.ask{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:16px}
+/* map modal */
+.mm{display:none;position:fixed;inset:0;z-index:100;background:var(--bg)}
+.mm.show{display:flex}
+.mapw{position:relative;flex:1;min-width:0;background:var(--map);overflow:hidden}
+.mapw svg{position:absolute;inset:0;width:100%;height:100%}
+.close{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:24px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.zoom{position:absolute;right:14px;bottom:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);overflow:hidden}
+.zoom div{width:40px;height:40px;display:grid;place-items:center;font-size:22px}
+.loc{position:absolute;right:14px;bottom:130px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:#1a73e8;font-size:22px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.side{width:380px;flex:0 0 380px;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.sh{padding:18px;border-bottom:1px solid var(--line)}.sh div{color:var(--soft);font-size:13px;margin-top:4px}
+.list{overflow-y:auto;flex:1}
+.it{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px;cursor:pointer}
+.it.on{background:var(--sel)}.it span{font-size:13px;color:var(--soft)}
+.top{display:flex;justify-content:space-between;gap:8px}
+.badge{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px}
+.o{background:#e3f4ea;color:#1e6b43}.c{background:#fbe6e3;color:#a63a2e}
+.acts{display:flex;gap:10px;margin-top:6px}.acts .btn{padding:7px 14px;font-size:13px}
+@media(max-width:720px){.mm.show{flex-direction:column}.side{width:auto;flex:1 1 45%;border-left:0;border-top:1px solid var(--line)}.mapw{flex:1 1 55%}}
+</style>
+<style>@media(min-width:1280px){.fab{margin-right:-84px}}</style>
+</head>
+<body>
+<header>
+  <div class="logo"><i>+</i>Oshudh <small style="color:var(--soft);font-weight:400">ওষুধ</small></div>
+  <nav id="nav"></nav>
+  <button class="ic" id="sbtn" aria-label="Search">⌕</button>
+</header>
+
+<div class="wrap">
+  <aside class="rx">
+    <small>Your prescription</small>
+    <div class="paper"><b>Evercare Hospital Dhaka</b><br>Md. Rahman · 45y / M · 13/12/2026<br>1. Tab. Paracetamol 500 mg — 1 tab TDS × 5 days<br>2. Tab. Omeprazole 20 mg — 1 tab OD × 10 days<br>3. Syr. Levocetirizine — 5 ml HS × 7 days<br><b>Tests:</b> CBC, ESR, CRP, Blood Glucose, Urine R/E, Creatinine</div>
+  </aside>
+  <main id="main"></main>
+</div>
+
+<div class="sd-b" id="sd">
+  <aside class="sd">
+    <h2>Search <button class="ic" id="sx">×</button></h2>
+    <div class="blk"><h3>Medicine</h3>
+      <div class="inp"><input value="napa 500" aria-label="Medicine"><button class="btn">Search</button></div>
+      <p class="note">Showing pharmacies below. Call to ask if they have napa 500.</p></div>
+    <div class="blk"><h3>Pharmacy near me</h3>
+      <p class="note">Pharmacies near you, with live location. The app cannot see stock, so call a pharmacy to confirm.</p>
+      <div class="mini"><svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice"><g fill="#d9d3c4" opacity=".7"><rect x="20" y="20" width="90" height="60"/><rect x="150" y="30" width="80" height="50"/><rect x="260" y="110" width="100" height="60"/><rect x="40" y="110" width="90" height="60"/></g><path d="M0 95 L400 100 M200 0 L210 200" stroke="#fff" stroke-width="10" fill="none"/><g stroke="#fff" stroke-width="2"><circle cx="205" cy="100" r="7" fill="#1e5b3f"/><circle cx="150" cy="95" r="6" fill="#a8843a"/><circle cx="260" cy="60" r="6" fill="#a8843a"/></g></svg>
+        <div style="position:absolute;top:8px;left:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:2px 8px">+ &nbsp; −</div></div>
+      <button class="btn g" id="om" style="margin-top:12px">Open map</button>
+      <div id="phl"></div>
+      <div class="ask"><b style="font-size:13px;color:var(--soft)">When you call, ask</b><p>আপনাদের কাছে এই ওষুধগুলো আছে কি? napa 500</p><button class="btn g">Copy message</button></div>
+    </div>
+  </aside>
+</div>
+
+<div class="mm" id="mm">
+  <div class="mapw">
+    <svg id="mapsvg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+      <g fill="#d9d3c4" opacity=".7"><rect x="40" y="60" width="140" height="90"/><rect x="230" y="40" width="120" height="110"/><rect x="60" y="220" width="160" height="100"/><rect x="420" y="80" width="150" height="100"/><rect x="520" y="260" width="170" height="110"/><rect x="250" y="380" width="150" height="120"/></g>
+      <path d="M0 190 L800 210 M380 0 L420 600 M0 360 L800 340" stroke="#fff" stroke-width="16" fill="none"/>
+      <g id="route"></g>
+      <g id="pins"></g>
+    </svg>
+    <div class="zoom"><div>+</div><div>−</div></div>
+    <button class="loc" aria-label="My location">◎</button>
+    <button class="close" id="mx" aria-label="Close map">×</button>
+  </div>
+  <aside class="side">
+    <div class="sh"><b id="cnt">Pharmacies near you</b><div>Tap a pharmacy to see the route</div></div>
+    <div class="list" id="ml"></div>
+  </aside>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const ME={x:400,y:340};
+const P=[
+ {n:"Notun Dokan",a:"Road 16, Dhaka",d:"120 m",t:"01711-000000",h:"Mo-Su 08:00-23:00",s:"o",x:470,y:205},
+ {n:"Lazz Pharma",a:"Road 12",d:"480 m",t:"01811-000000",h:"Mo-Sa 09:00-14:00",s:"c",x:290,y:270},
+ {n:"Care Pharmacy",a:"Address not listed",d:"900 m",t:"",h:"",s:"",x:200,y:170},
+ {n:"Green Life",a:"Main Road",d:"1.2 km",t:"01911-000000",h:"24/7",s:"o",x:560,y:420}];
+const badge=s=>s?`<span class="badge ${s}">${s=="o"?"Open":"Closed"}</span>`:"";
+const open=(el,v)=>el.classList.toggle("show",v);
+let sel=0;
+
+// Draws the pins and the route for the selected pharmacy on the map.
+function drawMap(){
+  const p=P[sel];
+  $("#route").innerHTML=`<path d="M${ME.x} ${ME.y} L${p.x} ${p.y}" stroke="#1a73e8" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="14 10"/>`;
+  $("#pins").innerHTML=P.map((q,i)=>`<g class="pin" data-i="${i}" style="cursor:pointer"><title>${q.n}</title><circle cx="${q.x}" cy="${q.y}" r="${i==sel?14:10}" fill="${i==sel?"#1a73e8":"#c0392b"}" stroke="#fff" stroke-width="3"/></g>`).join("")
+    +`<circle cx="${ME.x}" cy="${ME.y}" r="10" fill="#1a73e8" stroke="#fff" stroke-width="3"/>`;
+  $("#pins").querySelectorAll(".pin").forEach(g=>g.onclick=()=>select(+g.dataset.i));
+}
+
+// Lists the pharmacies in the map panel.
+function ml(){
+  $("#ml").innerHTML=P.map((p,i)=>`<div class="it ${i==sel?"on":""}" data-i="${i}"><div class="top"><b>${p.n}</b>${badge(p.s)}</div><span>${p.a} · ${p.d}</span><span>${p.t?p.t:"Phone not listed"}</span><span>${p.h?"Hours: "+p.h:"Hours not listed"}</span>${i==sel?`<span style="color:#1a73e8;font-weight:500">${p.d} away · route preview</span><div class="acts">${p.t?'<span class="btn g">Call</span>':""}<span class="btn">Navigate</span></div>`:""}</div>`).join("");
+  $("#ml").querySelectorAll(".it").forEach(e=>e.onclick=()=>select(+e.dataset.i));
+}
+
+function select(i){ sel=i; ml(); drawMap(); }
+
+// Opens the full map with the chosen pharmacy selected (default: nearest).
+function openMap(i){
+  if(i!=null) sel=i;
+  open($("#sd"),false);
+  $("#cnt").textContent=`Pharmacies near you · ${P.length}`;
+  ml(); drawMap();
+  open($("#mm"),true);
+}
+
+$("#sbtn").onclick=()=>open($("#sd"),true);
+$("#sx").onclick=()=>open($("#sd"),false);
+$("#om").onclick=()=>openMap();
+$("#mx").onclick=()=>open($("#mm"),false);
+$("#phl").innerHTML=P.map((p,i)=>`<div class="ph"><div><b>${p.n}</b><span>${p.a} · ${p.d}</span><span>${p.t||"Phone not listed"}${p.h?" · "+p.h:""}</span></div><button class="om" data-i="${i}">View on map</button></div>`).join("");
+$("#phl").querySelectorAll(".om").forEach(b=>b.onclick=()=>openMap(+b.dataset.i));
+addEventListener("keydown",e=>{if(e.key=="Escape"){if($("#mm").classList.contains("show"))open($("#mm"),false);else open($("#sd"),false)}});
+
+const meds=[["Seclo","20mg","Morning: 1 capsule","HIGH"],["Napa","500mg","Noon: 1 tablet","HIGH"],["Vitacal","500mg","Morning: 1 tablet · Night: 1 tablet","MEDIUM"],["Cardioplex","2.5mg","Night: 1 tablet","HIGH"],["Antibac","400mg","Morning: half tablet · Night: half tablet","MEDIUM"]];
+const labs=[["CBC (Complete Blood Count)","300-500"],["ESR","200-350"],["CRP","800-1,200"],["Blood Glucose (Fasting)","150-250"],["Urine R/E","200-350"],["Serum Creatinine","300-500"]];
+const T={
+Medicines:()=>`<div class="demo">Demo mode — showing sample medicines, not your prescription.</div><p class="sec">Medicines found · 5</p><button class="btn g" style="margin-bottom:14px">Edit medicines</button>`+meds.map((m,i)=>`<div class="med"><span class="tag ${m[3]=="HIGH"?"h":"m"}">■ ${m[3]}</span><b>${m[0]}</b><i>${m[1]}</i><p>${m[2]}</p></div>`).join("")+`<div class="warn"><small>IMPORTANT</small><p>AI can misread handwriting. Verify every medicine with your pharmacist before taking anything. This is not medical advice.</p></div>`,
+Check:()=>`<p class="sec">Duplicate check</p><div class="alert ok"><b>No duplicate ingredients found</b><br><span class="note">Each medicine has a different active ingredient.</span></div>`,
+Schedule:()=>`<p class="sec">Daily schedule</p>`+[["Morning","Seclo 20mg, Vitacal 500mg, Antibac ½"],["Noon","Napa 500mg"],["Night","Vitacal 500mg, Cardioplex 2.5mg, Antibac ½"]].map(s=>`<div class="row slot"><b>${s[0]}</b><span>${s[1]}</span></div>`).join(""),
+Alarms:()=>`<p class="sec">Alarms</p>`+[["Morning","08:00"],["Noon","13:30"],["Night","21:00"]].map(s=>`<div class="row slot"><b>${s[0]}</b><span style="font:13px ui-monospace,monospace">${s[1]}</span><i class="sw"></i></div>`).join(""),
+Explain:()=>`<p class="sec">Explain</p>`+meds.slice(0,3).map(m=>`<div class="row"><b>${m[0]}</b><p class="note" style="margin:4px 0 0">Plain-language explanation of ${m[0]}, what it is for, and how to take it. (Sample text)</p></div>`).join(""),
+Safety:()=>`<p class="sec">Safety</p><div class="alert"><b>Medium: Napa + Antibac</b><br><span class="note">Sample interaction note. Ask your pharmacist.</span></div><div class="alert ok"><b>No serious interactions found</b></div>`,
+Labs:()=>`<p class="sec">Lab tests · 6</p><p class="note">Tap a test for typical prices and where to get it cheaper.</p>`+labs.map((l,i)=>`<div class="row lab"><em>0${i+1}</em><b>${l[0]}</b><span>Typical: ৳${l[1]}</span></div>`).join("")+`<p class="note">Typical private-lab prices in Dhaka; they change often.</p><p class="sec" style="margin-top:20px">Where to get tests done</p>`+["Popular Diagnostic Centre","Ibn Sina Trust","LABAID","Square Hospitals","Evercare Hospital Dhaka"].map(h=>`<div class="row" style="border-radius:0;border-width:0 0 1px">${h}</div>`).join("")+`<button class="btn g" style="margin-top:12px">More hospitals</button>`};
+function go(k){$("#nav").innerHTML=Object.keys(T).map(x=>`<button class="${x==k?"on":""}" data-k="${x}">${x}</button>`).join("");
+ $("#nav").querySelectorAll("button").forEach(b=>b.onclick=()=>go(b.dataset.k));$("#main").innerHTML=T[k]()+'<div class="fabrow"><button class="fab" aria-label="Scan another prescription">+</button></div>'}
+go("Medicines");
+</script>
+</body>
+</html>

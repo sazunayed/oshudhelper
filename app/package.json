@@ -1,0 +1,20 @@
+{
+  "dependencies": {
+    "leaflet": "^1.9.4",
+    "next": "^15.5.29",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "name": "oshudh",
+  "private": true,
+  "scripts": {
+    "build": "next build",
+    "dev": "next dev",
+    "eval": "bash ../eval/run.sh",
+    "start": "next start"
+  },
+  "version": "0.1.0",
+  "overrides": {
+    "postcss": "^8.5.23"
+  }
+}
