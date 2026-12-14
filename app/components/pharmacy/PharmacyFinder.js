@@ -4,6 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { AREAS, distanceM } from "@/lib/pharmacy";
 import PharmacyList from "@/components/pharmacy/PharmacyList";
 
+const RANGES = [
+  { m: 500, label: "500 m" },
+  { m: 1000, label: "1 km" },
+  { m: 2000, label: "2 km" },
+  { m: 5000, label: "5 km" },
+];
+
 // Live location + nearby pharmacies (OpenStreetMap data). The map opens in Google Maps.
 // The app does NOT check stock. The user calls the pharmacy to confirm.
 export default function PharmacyFinder({ medicines, autoStart }) {
@@ -11,6 +18,7 @@ export default function PharmacyFinder({ medicines, autoStart }) {
   const [pos, setPos] = useState(null); // { lat, lng, acc }
   const [pharmacies, setPharmacies] = useState([]);
   const [radiusM, setRadiusM] = useState(2000);
+  const [rangeM, setRangeM] = useState(2000); // distance the user picked
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
@@ -93,17 +101,23 @@ export default function PharmacyFinder({ medicines, autoStart }) {
     const last = lastSearch.current;
     if (last && distanceM(last, pos) < 400) return;
     lastSearch.current = pos;
-    search(pos);
+    search(pos, rangeM);
   }, [pos]);
 
-  async function search(p) {
+  // A new distance range searches again straight away.
+  function changeRange(m) {
+    setRangeM(m);
+    if (pos) search(pos, m);
+  }
+
+  async function search(p, range) {
     setLoading(true);
     setError("");
     try {
       const res = await fetch("/api/pharmacies", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lat: p.lat, lng: p.lng }),
+        body: JSON.stringify({ lat: p.lat, lng: p.lng, radius: range }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Could not load pharmacies.");
@@ -175,6 +189,25 @@ export default function PharmacyFinder({ medicines, autoStart }) {
         <p className="am-note">
           Your location is approximate (about {Math.round(pos.acc)} m). If the pharmacies look far from you, pick your area above.
         </p>
+      )}
+
+      {status === "ready" && (
+        <div className="pf-area">
+          <span className="am-note">Distance</span>
+          <div className="pf-range" role="group" aria-label="Distance range">
+            {RANGES.map((r) => (
+              <button
+                key={r.m}
+                type="button"
+                className={`pf-range-btn${rangeM === r.m ? " on" : ""}`}
+                onClick={() => changeRange(r.m)}
+                aria-pressed={rangeM === r.m}
+              >
+                {r.label}
+              </button>
+            ))}
+          </div>
+        </div>
       )}
 
       {loading && <p className="am-note">Searching nearby…</p>}

@@ -391,3 +391,6 @@ button.brand-home:disabled { cursor: default; opacity: 0.6; }
 .pf-select { width: 100%; max-width: 280px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--bg); color: var(--ink); font: inherit; }
 .mm-map-err { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1; margin: 0; padding: 12px 16px; border-radius: 10px; background: #ffffff; color: #a63a2e; font-size: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.18); max-width: 80%; text-align: center; }
 .pl-links { display: flex; flex-direction: column; gap: 8px; flex: 0 0 auto; align-items: flex-end; }
+.pf-range { display: flex; flex-wrap: wrap; gap: 8px; }
+.pf-range-btn { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; }
+.pf-range-btn.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }

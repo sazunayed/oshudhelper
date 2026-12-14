@@ -24,6 +24,8 @@ const OVERPASS_URLS = [
   "https://overpass.kumi.systems/api/interpreter",
 ];
 const FALLBACK_RADIUS_M = 5000;
+// Distances the user can choose (metres). Kept small so the Overpass query stays fast.
+const ALLOWED_RANGES = [500, 1000, 2000, 5000];
 
 
 
@@ -99,6 +101,13 @@ export async function POST(req) {
   if (!rl.ok) return tooMany(rl.retryAfter);
 
   try {
+    // The user can pick a range. Without a pick, 2 km and then 5 km are tried.
+    const picked = from && ALLOWED_RANGES.includes(Number(body?.radius)) ? Number(body.radius) : null;
+    if (picked) {
+      const pj = await runOverpass(buildPharmacyQuery(from.lat, from.lng, picked));
+      return NextResponse.json({ pharmacies: parseOverpass(pj, from), radius_m: picked });
+    }
+
     let json = await runOverpass(query);
     let pharmacies = parseOverpass(json, from);
     let radius = from ? SEARCH_RADIUS_M : null;
