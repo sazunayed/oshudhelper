@@ -8,7 +8,7 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import HospitalLinks from "@/components/labs/HospitalLinks";
 import Reminders from "@/components/reminders/Reminders";
-import SearchPanel from "@/components/search/SearchPanel";
+import PharmacyPanel from "@/components/pharmacy/PharmacyPanel";
 import ResultsBoundary from "@/components/common/ResultsBoundary";
 import MedicineCard from "@/components/medicines/MedicineCard";
 import MedicineEditor from "@/components/medicines/MedicineEditor";
@@ -33,7 +33,7 @@ export default function Home() {
   const [bnResult, setBnResult] = useState(null);
   const [bnError, setBnError] = useState("");
   const [activeSec, setActiveSec] = useState("sec-medicines");
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [pharmOpen, setPharmOpen] = useState(false);
   const fileRef = useRef(null);
 
   function onFile(e) {
@@ -151,7 +151,7 @@ export default function Home() {
 
   // Logo / home: back to the upload (input) screen
   function goHome() {
-    setSearchOpen(false);
+    setPharmOpen(false);
     if (phase !== "idle") reset();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -288,12 +288,12 @@ export default function Home() {
         onSelectSection={setActiveSec}
         onHome={goHome}
         homeDisabled={phase === "parsing"}
-        onToggleSearch={() => setSearchOpen((o) => !o)}
+        onOpenPharmacies={() => setPharmOpen(true)}
         onScanAgain={reset}
       />
 
-      {searchOpen && (
-        <SearchPanel medicines={meds} onClose={() => setSearchOpen(false)} />
+      {pharmOpen && (
+        <PharmacyPanel medicines={meds} onClose={() => setPharmOpen(false)} />
       )}
 
       {phase !== "done" && !preview && (

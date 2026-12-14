@@ -53,7 +53,7 @@ export default function PharmacyFinder({ medicines }) {
     );
   }
 
-  // Find the user on open, so nearby pharmacies show straight away.
+  // Find the user as soon as the panel opens.
   useEffect(() => {
     locate();
     return stopWatch;

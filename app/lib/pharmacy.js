@@ -99,7 +99,7 @@ export function parseOverpass(json, from) {
   out.sort((a, b) =>
     a.distance == null || b.distance == null ? 0 : a.distance - b.distance
   );
-  return out.slice(0, 15);
+  return out.slice(0, 50);
 }
 
 // Best-effort reading of OpenStreetMap opening_hours ("Mo-Su 08:00-22:00; Fr off", "24/7").

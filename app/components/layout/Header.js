@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import FeatureNav from "@/components/layout/FeatureNav";
 import FeatureMenu from "@/components/layout/FeatureMenu";
 
-// Top bar: logo (home), feature tabs (results only), search and "scan again".
+// Top bar: logo (home), feature tabs (results only), map icon for pharmacies.
 export default function Header({
   showNav,
   sections,
@@ -12,7 +12,7 @@ export default function Header({
   onSelectSection,
   onHome,
   homeDisabled,
-  onToggleSearch,
+  onOpenPharmacies,
   onScanAgain,
 }) {
   return (
@@ -40,13 +40,13 @@ export default function Header({
       <div className="hdr-end">
         <button
           className="hdr-icon"
-          onClick={onToggleSearch}
-          aria-label="Search"
-          title="Search medicine, pharmacy or phone number"
+          onClick={onOpenPharmacies}
+          aria-label="Pharmacies on map"
+          title="Pharmacies near you"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="11" cy="11" r="7" />
-            <path d="M21 21l-4.35-4.35" />
+            <path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z" />
+            <path d="M9 4v14M15 6v14" />
           </svg>
         </button>
         {showNav && (
