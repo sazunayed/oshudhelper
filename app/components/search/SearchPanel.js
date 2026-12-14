@@ -70,11 +70,8 @@ export default function SearchPanel({ medicines, onClose }) {
         </div>
 
         <div className="sd-block">
-          <h3>Pharmacy near me</h3>
-          <PharmacyFinder
-            medicines={medSubmitted ? [{ name: medSubmitted }] : medicines || []}
-            autoStart={medSubmitted}
-          />
+          <h3>Pharmacies</h3>
+          <PharmacyFinder medicines={medSubmitted ? [{ name: medSubmitted }] : medicines || []} />
         </div>
       </aside>
     </div>,
