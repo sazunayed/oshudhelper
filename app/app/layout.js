@@ -6,6 +6,11 @@ import "@/styles/04-professional-pass.css";
 import "@/styles/05-minimal-pass.css";
 import "@/styles/06-home-bar-and-nav.css";
 import "@/styles/07-latest-fixes.css";
+import "@/styles/08-splash.css";
+import "@/styles/09-drawer-auth.css";
+import "@/styles/10-app-shell.css";
+import "@/styles/11-screens.css";
+import SplashScreen from "@/components/layout/SplashScreen";
 
 const display = Fraunces({
   subsets: ["latin"],
@@ -40,7 +45,10 @@ export default function RootLayout({ children }) {
         <meta name="google-site-verification" content="vfhJtQno49ZKVOYaHrMhe9iaQ-y8eu8-FsjHtva1QK4" />
         <script defer src="/_vercel/insights/script.js"></script>
       </head>
-      <body>{children}</body>
+      <body>
+        <SplashScreen />
+        {children}
+      </body>
     </html>
   );
 }

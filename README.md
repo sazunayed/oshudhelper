@@ -12,7 +12,7 @@ app/                        Next.js app (run commands from here)
 │   ├── privacy/ terms/     Legal pages
 │   └── api/                parse · explain · interactions · pharmacies
 ├── components/
-│   ├── layout/             Header, FeatureNav, FeatureMenu (phone ⋮), nav-icons, Footer
+│   ├── layout/             Header, FeatureNav, FeatureMenu (phone ⋮), nav-icons, Footer, SplashScreen
 │   ├── medicines/          MedicineCard, MedicineEditor, Confidence
 │   ├── schedule/           ScheduleView
 │   ├── reminders/          Reminders (dose alarms)
@@ -33,7 +33,8 @@ app/                        Next.js app (run commands from here)
 │   ├── 04-professional-pass.css   earlier ones, so keep this order
 │   ├── 05-minimal-pass.css
 │   ├── 06-home-bar-and-nav.css
-│   └── 07-latest-fixes.css    slim nav, brand/home, footer spacing
+│   ├── 07-latest-fixes.css    slim nav, brand/home, footer spacing
+│   └── 08-splash.css          opening animation
 └── public/                 Icons, manifest, service worker
 eval/                       Parser evaluation scripts
 ```

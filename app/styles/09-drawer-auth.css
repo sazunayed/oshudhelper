@@ -1,0 +1,172 @@
+/* Left drawer (saved prescriptions) and sign-in form. */
+
+.drw-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 28, 23, 0.32);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  z-index: 90;
+}
+.drw-backdrop.on { opacity: 1; pointer-events: auto; }
+
+.drw {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(360px, 88vw);
+  background: var(--card);
+  border-right: 1px solid var(--line);
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.18);
+  transform: translateX(-102%);
+  visibility: hidden;
+  transition: transform 0.25s ease, visibility 0.25s;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 16px) 20px 24px;
+  box-sizing: border-box;
+}
+.drw.on { transform: translateX(0); visibility: visible; }
+
+.drw-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--display);
+  font-size: 20px;
+  color: var(--ink);
+}
+.drw-close {
+  background: none;
+  border: 0;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--ink-soft);
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.drw-account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.drw-email {
+  color: var(--ink-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.drw-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--green);
+  text-decoration: underline;
+  font: inherit;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.drw-link:disabled { opacity: 0.5; cursor: default; }
+
+.drw-list { list-style: none; margin: 0; padding: 0; }
+.drw-item {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--line);
+}
+.drw-open {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 12px 0;
+  cursor: pointer;
+  color: var(--ink);
+  font: inherit;
+}
+.drw-open:hover .drw-title { text-decoration: underline; }
+.drw-title { font-weight: 600; font-size: 15px; }
+.drw-meta {
+  font-size: 13px;
+  color: var(--ink-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.drw-date { font-size: 12px; color: var(--ink-faint); }
+.drw-del {
+  background: none;
+  border: 0;
+  font-size: 20px;
+  color: var(--ink-faint);
+  padding: 0 8px;
+  cursor: pointer;
+}
+.drw-del:hover { color: var(--red); }
+
+.drw-auth { display: grid; gap: 14px; padding-top: 16px; }
+.drw-notice {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--paper-deep);
+  font-size: 14px;
+  color: var(--ink);
+}
+.drw-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.drw-tabs button {
+  background: none;
+  border: 0;
+  padding: 9px 6px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.drw-tabs button.on { background: var(--green); color: #fff; }
+
+.drw-form { display: grid; gap: 12px; }
+.drw-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.drw-form input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 16px; /* avoids iOS zoom on focus */
+  color: var(--ink);
+}
+.drw-form input:focus { outline: 2px solid var(--green); outline-offset: 1px; }
+.drw-form .btn { width: 100%; }
+.drw-error { margin: 0; color: var(--red); font-size: 14px; }
+
+/* Save button feedback */
+.save-error { color: var(--red); font-size: 14px; }

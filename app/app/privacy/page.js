@@ -41,11 +41,14 @@ export default function Privacy() {
 
         <h2>What we keep</h2>
         <p>
-          No copy of your photo or your results is kept. Oshudh has no
-          accounts and no database, and we do not store prescriptions
-          anywhere. Your photo and results are processed in passing by our
-          server and the AI provider while your request runs, and they are
-          shown only in your browser. Like any website, our server keeps
+          Your photo is never kept. Your photo and results are processed in
+          passing by our server and the AI provider while your request runs,
+          and they are shown in your browser. If you create an account and
+          tap Save prescription, we keep only the medicine list (names,
+          strengths and dose schedules) on our server, linked to your
+          account, until you delete it. Your email address and a scrambled
+          form of your password are stored for sign-in. You can delete any
+          saved prescription from the drawer at any time. Like any website, our server keeps
           short-lived operational logs (for example, error reports) and
           counts requests per IP address in memory to enforce rate limits;
           these are not a record of your prescriptions and are not kept as

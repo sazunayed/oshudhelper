@@ -14,6 +14,8 @@ export default function Header({
   homeDisabled,
   onOpenPharmacies,
   onScanAgain,
+  onOpenSidebar,
+  sidebarOpen,
 }) {
   return (
     <header className="top">
@@ -38,6 +40,18 @@ export default function Header({
         )}
       </div>
       <div className="hdr-end">
+        <button
+          type="button"
+          className="hdr-icon"
+          onClick={onOpenSidebar}
+          aria-label="Open menu"
+          aria-expanded={!!sidebarOpen}
+          title="Menu"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
         <button
           className="hdr-icon"
           onClick={onOpenPharmacies}

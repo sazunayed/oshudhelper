@@ -1,0 +1,8 @@
+{
+  "/api/auth/signup/route": "app/api/auth/signup/route.js",
+  "/api/prescriptions/route": "app/api/prescriptions/route.js",
+  "/api/doses/route": "app/api/doses/route.js",
+  "/api/pharmacies/route": "app/api/pharmacies/route.js",
+  "/api/nurse/route": "app/api/nurse/route.js",
+  "/page": "app/page.js"
+}

@@ -4,7 +4,7 @@
   "description": "Prescription reader and medicine reminders for Bangladesh.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f5f0e2",
+  "background_color": "#ffffff",
   "theme_color": "#1e5b3f",
   "icons": [
     {

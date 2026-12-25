@@ -1,0 +1,1 @@
+self.__NEXT_FONT_MANIFEST="{\"pages\":{},\"app\":{\"/home/zun/Documents/oshudhelper-working-app/oshudhelper-main/app/app/layout\":[\"static/media/e7c3e87a1342aad3-s.p.woff2\",\"static/media/ddcc54618477386d-s.p.woff2\"]},\"appUsingSizeAdjust\":true,\"pagesUsingSizeAdjust\":false}"
